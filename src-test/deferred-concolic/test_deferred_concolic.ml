@@ -39,10 +39,13 @@ let () =
     [ "oopsla-26-ill-typed"
     ; "oopsla-26-well-typed"
 
+    ; "ocaml-functors-ill-typed"
+    ; "ocaml-functors-well-typed"
+
     (* ; "deep-type-error" *)
 
-    (* ; "interp-ill-typed" *)
-    (* ; "interp-well-typed" *)
+    ; "interp-ill-typed"
+    ; "interp-well-typed"
 
     ; "edge-cases-ill-typed"
     ; "edge-cases-well-typed"
@@ -70,6 +73,7 @@ let () =
     ; "type-splayed-recursion-ill-typed"
     ; "type-splayed-recursion-well-typed"
 
+    ; "type-splayed-incomplete"
+
     ; "nondeterministic-types"
     ]
-
