@@ -309,10 +309,6 @@ module Expr = struct
     | TVarDep : 'a typed_var -> 'a bluejay_only param
 
   and 'a application = { func : 'a t ; arg : 'a t }
-  and 'a ite = { cond : 'a t ; true_body : 'a t ; false_body : 'a t }
-
-  (* Bluejay and desugared have typed let-expressions *)
-  and 'a let_typed = { typed_var : 'a typed_var ; defn : 'a t ; body : 'a t } constraint 'a = 'a bluejay_or_desugared
 
   and _ statement =
     (* all *)

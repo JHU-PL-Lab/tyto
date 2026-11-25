@@ -69,10 +69,6 @@ module Make (V : Utils.Equatable.P1) = struct
       | VUntouchable _) as x -> whnf x
     | VSymbol _ as x -> symb x
 
-
-  let timestamp_of_symbol (VSymbol t : symb) : Interp_common.Timestamp.t =
-    t
-
   (* returns binding if there is a matching pattern *)
   let matches (v : whnf) (p : Embedded.pattern) : [ `Matches | `Matches_with of t * Ident.t | `No_match ] =
     match p, v with
@@ -129,9 +125,6 @@ module Make (V : Utils.Equatable.P1) = struct
       Format.sprintf "Label %s not found in record/module %s"
         (RecordLabel.to_string label) (to_string record)
 
-    let thaw_non_frozen v =
-      Format.sprintf "Thaw non-frozen value `%s`" (to_string v)
-
     let pattern_not_found patterns v =
       Format.sprintf "Value `%s` not in pattern list [ %s ]"
         (to_string v)
@@ -154,9 +147,6 @@ module Make (V : Utils.Equatable.P1) = struct
 
     let case_non_int v =
       Format.sprintf "Case on non-int `%s`" (to_string v)
-
-    let appl_non_table v =
-      Format.sprintf "Use non-table `%s` as a table" (to_string v)
   end
 
   module Pending_proofs = struct

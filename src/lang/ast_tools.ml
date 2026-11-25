@@ -105,20 +105,6 @@ module Utils = struct
 
   open Expr
 
-  let ids_of_stmt (type a) (stmt : a statement) : Ident.t list =
-    let id_of_fsig : type a. a funsig -> Ident.t = function
-      | FUntyped { func_id ; _ } -> func_id
-      | FTyped { func_id ; _ } -> func_id
-    in
-    let ids =
-      match stmt with
-      | SUntyped { var ; _ } -> [ var ]
-      | STyped { typed_var = { var ; _ } ; _ } -> [ var ]
-      | SFun fsig -> [ id_of_fsig fsig ]
-      | SFunRec fsigs -> List.map id_of_fsig fsigs
-    in
-    List.filter (fun id -> not @@ Ident.equal id Reserved.catchall) ids
-
   let stmt_to_expr (type a) (stmt : a statement) (body : a Expr.t) : a Expr.t =
     match stmt with
     | SUntyped { var ; defn } ->

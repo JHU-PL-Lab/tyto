@@ -429,9 +429,6 @@ module Error_msg (Value : sig type t val to_string : t -> string end) = struct
   let project_missing_label label record =
     Format.sprintf "Label %s not found in record/module %s" (RecordLabel.to_string label) (Value.to_string record)
 
-  let thaw_non_frozen v =
-    Format.sprintf "Thaw non-frozen value `%s`" (Value.to_string v)
-
   let pattern_not_found patterns v =
     Format.sprintf "Value `%s` not in pattern list [ %s ]"
       (Value.to_string v)
@@ -454,7 +451,4 @@ module Error_msg (Value : sig type t val to_string : t -> string end) = struct
 
   let case_non_int v =
     Format.sprintf "Case on non-int `%s`" (Value.to_string v)
-
-  let appl_non_table v =
-    Format.sprintf "Use non-table `%s` as a table" (Value.to_string v)
 end

@@ -16,5 +16,3 @@ val length : ('k, 'i) t -> int
 (** [length path] is the number of directions in [path], in constant time. *)
 
 val find_all : ('i -> bool) -> ('k, 'i) t -> ('k, 'i) t
-
-val map_i : ('i -> 'ii) -> ('k, 'i) t -> ('k, 'ii) t
