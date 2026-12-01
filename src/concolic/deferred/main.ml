@@ -181,7 +181,6 @@ module Make (K : Effects.KEY) = struct
       | EDefer body -> stern_eval body (* When sternly evaluating a deferred thing, we can just directly eval the thing *)
       | _ ->
         let* v = eval expr in
-        let* () = incr_n_stern_steps in
         force_val v
 
     and force_val (v : Value.t) : Value.whnf m =

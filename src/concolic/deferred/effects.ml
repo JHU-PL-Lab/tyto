@@ -42,7 +42,6 @@ module Make (K : KEY) = struct
       { time : Timestamp.t
       ; symbol_map : Value.Symbol_map.t
       ; pending_proofs : Value.Pending_proofs.t
-      ; n_stern_steps : Step.t
       ; path : (k, Timestamp.t) Path.t
       ; inputs : Feeder.t }
 
@@ -50,7 +49,6 @@ module Make (K : KEY) = struct
       { time = Timestamp.initial
       ; symbol_map = Value.Symbol_map.empty
       ; pending_proofs = Value.Pending_proofs.empty
-      ; n_stern_steps = Step.zero
       ; path = Path.empty
       ; inputs = Input_feeder.empty }
 
@@ -62,9 +60,6 @@ module Make (K : KEY) = struct
       ; pending_proofs = Value.Pending_proofs.cut (VSymbol s.time) s.pending_proofs
       ; path = Path.find_all (fun t -> Timestamp.compare t s.time <= 0) s.path
       }
-
-    let incr_stern_step (s : t) : t =
-      { s with n_stern_steps = Step.next s.n_stern_steps }
 
     let inputs ({ inputs ; _ } : t) : Interp_common.Input.t list =
       Feeder.image inputs
@@ -137,18 +132,6 @@ module Make (K : KEY) = struct
   let incr_time : unit m =
     modify (fun (s : State.t) -> { s with time = Timestamp.increment s.time })
 
-  (*
-    We must count stern steps instead of using total step count to
-    periodically decide to work on a deferred proof in case there is
-    some pattern to the step count during stern eval.
-
-    e.g. if we work on a deferred proof when step mod 10 is 0, but
-      the step count is always odd at stern eval (just due to the nature
-      of the program at hand), then we'd never work on a deferred proof.
-  *)
-  let incr_n_stern_steps : unit m =
-    modify State.incr_stern_step
-
   let[@inline] incr_step ~max_step =
     incr_step ~max_step ~fail_on_max:(fun state -> Status.Reached_max_step, state)
 
@@ -168,9 +151,8 @@ module Make (K : KEY) = struct
   let[@inline always] optionally_map_some_deferred_proof
       (f : Lang.Ast.Embedded.t -> Value.whnf m) : unit m =
     { run = fun ~reject ~accept state step env ->
-      if Step.to_int state.n_stern_steps land 31 = 0 (* quick way to check it is 0 (mod 32) *)
-      && not (Time_map.is_empty state.pending_proofs) (* ... and there is some pending proof we can work on *)
-      && Rand.bool () (* HAVOC *)
+      if Random.bits () land 63 = 0 (* HAVOC *)
+      && not (Time_map.is_empty state.pending_proofs)
       then
         let (t, _) = Time_map.choose state.pending_proofs in
         (map_deferred_proof (VSymbol t) f).run ~reject
